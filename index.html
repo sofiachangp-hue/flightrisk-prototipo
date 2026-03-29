@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FLIGHT RISK · BAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#fdf6e3;--bg2:#fffdf5;--bg3:#f5ead0;--bg4:#edddb8;
+  --nav:#1e1600;--nav2:#2a1f00;
+  --gold:#8a5e00;--gold2:#b07800;--gold3:#d4a017;
+  --gold-dim:rgba(138,94,0,0.1);--gold-glow:rgba(212,160,23,0.3);
+  --amber:#c47000;--amber-dim:rgba(196,112,0,0.1);
+  --red:#b83020;--red-dim:rgba(184,48,32,0.1);
+  --green:#1a6b3a;--green-dim:rgba(26,107,58,0.1);
+  --orange:#b85000;--orange-dim:rgba(184,80,0,0.08);
+  --border:#e2d090;--border2:#cbb860;--border3:#a89040;
+  --text:#1e1600;--text2:#6b5020;--text3:#a08840;
+  --sans:'Space Grotesk',sans-serif;--mono:'Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;}
+
+.topnav{background:var(--nav);border-bottom:2px solid var(--gold3);display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-icon{width:32px;height:32px;border-radius:3px;background:rgba(212,160,23,0.2);border:1px solid var(--gold3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.brand-name{font-family:var(--mono);font-size:0.95rem;font-weight:700;color:#f0b429;letter-spacing:1px;}
+.brand-sub{font-size:0.6rem;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-badge{font-family:var(--mono);font-size:0.65rem;padding:4px 10px;border-radius:3px;border:1px solid #b07800;color:#f5c842;background:rgba(212,160,23,0.2);letter-spacing:0.5px;}
+.nav-av{width:28px;height:28px;border-radius:3px;background:rgba(212,160,23,0.15);border:1px solid #b07800;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.65rem;color:#f5c842;}
+
+.tabbar{background:var(--nav2);border-bottom:1px solid #3a2800;display:flex;overflow-x:auto;}
+.tab{flex:1;min-width:90px;padding:11px 6px;font-size:0.7rem;color:rgba(255,255,255,0.3);cursor:pointer;border-bottom:2px solid transparent;text-align:center;white-space:nowrap;transition:all 0.2s;font-weight:500;}
+.tab:hover{color:rgba(255,255,255,0.65);}
+.tab.active{color:#f0b429;border-bottom-color:#f0b429;}
+
+.page{display:none;padding:14px;max-width:960px;margin:0 auto;}
+.page.active{display:block;}
+
+.slabel{font-family:var(--mono);font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:16px 0 10px;display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:10px;}
+
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:14px;border-top:3px solid var(--border);}
+.metric-label{font-family:var(--mono);font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.metric-num{font-family:var(--mono);font-size:1.9rem;font-weight:700;line-height:1;}
+.metric-tag{font-size:0.67rem;color:var(--text3);margin-top:4px;}
+.m-gold{color:var(--gold);}
+.m-amber{color:var(--amber);}
+.m-red{color:var(--red);}
+.m-green{color:var(--green);}
+
+/* FLIGHT CARDS */
+.flight-cards{display:flex;flex-direction:column;gap:8px;}
+.flight-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.15s;}
+.flight-card:hover{box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.flight-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px;}
+.flight-card.risk-crit::before{background:var(--red);}
+.flight-card.risk-high::before{background:var(--orange);}
+.flight-card.risk-med::before{background:var(--amber);}
+.flight-card.risk-low::before{background:var(--green);}
+.fc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fc-av{width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.7rem;font-weight:700;flex-shrink:0;border:1px solid;}
+.fc-info{flex:1;min-width:0;}
+.fc-name{font-size:0.85rem;font-weight:600;color:var(--text);}
+.fc-role{font-family:var(--mono);font-size:0.6rem;color:var(--text3);}
+.fc-score-wrap{text-align:right;flex-shrink:0;}
+.fc-score{font-family:var(--mono);font-size:1.5rem;font-weight:700;line-height:1;}
+.fc-score-sub{font-family:var(--mono);font-size:0.58rem;color:var(--text3);}
+.fc-signals{display:flex;gap:5px;flex-wrap:wrap;}
+.signal-chip{font-family:var(--mono);font-size:0.58rem;padding:2px 7px;border-radius:3px;border:1px solid;}
+.chip-red{background:var(--red-dim);color:var(--red);border-color:rgba(184,48,32,0.25);}
+.chip-amber{background:var(--amber-dim);color:var(--amber);border-color:rgba(196,112,0,0.25);}
+.chip-gold{background:var(--gold-dim);color:var(--gold2);border-color:rgba(138,94,0,0.2);}
+.chip-green{background:var(--green-dim);color:var(--green);border-color:rgba(26,107,58,0.2);}
+
+/* PROFILE HERO - dark contrast card */
+.fs-hero{background:var(--nav);border-radius:8px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;}
+.fs-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,0.12) 0%,transparent 70%);pointer-events:none;}
+.fsh-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.fsh-av{width:44px;height:44px;border-radius:5px;background:rgba(212,160,23,0.15);color:#f0b429;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.85rem;font-weight:700;border:1px solid rgba(212,160,23,0.4);}
+.fsh-name{font-size:1rem;font-weight:600;color:#fdf6e3;}
+.fsh-role{font-family:var(--mono);font-size:0.63rem;color:rgba(253,246,227,0.4);margin-top:2px;}
+.fsh-score{font-family:var(--mono);font-size:3rem;font-weight:700;color:#f0b429;line-height:1;text-shadow:0 0 20px rgba(240,180,41,0.3);}
+.fsh-max{font-family:var(--mono);font-size:0.8rem;color:rgba(253,246,227,0.3);}
+.fsh-label{font-family:var(--mono);font-size:0.6rem;color:rgba(253,246,227,0.35);letter-spacing:1px;}
+.fsh-trend{font-family:var(--mono);font-size:0.68rem;color:#ff8070;margin-top:4px;}
+
+.dim-list{display:flex;flex-direction:column;gap:8px;}
+.dim-row{display:flex;align-items:center;gap:10px;}
+.dim-name{font-family:var(--mono);font-size:0.63rem;color:var(--text2);width:110px;flex-shrink:0;}
+.dim-track{flex:1;background:var(--bg3);border-radius:2px;height:7px;overflow:hidden;}
+.dim-fill{height:100%;border-radius:2px;}
+.dim-val{font-family:var(--mono);font-size:0.65rem;font-weight:700;min-width:32px;text-align:right;}
+
+/* GAUGE */
+.gauge-wrap{background:var(--bg2);border:2px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px;text-align:center;}
+.gauge-num{font-family:var(--mono);font-size:3.5rem;font-weight:700;line-height:1;transition:all 0.5s;}
+.gauge-label{font-family:var(--mono);font-size:0.6rem;color:var(--text3);letter-spacing:1.5px;margin-top:4px;}
+.gauge-bar-track{background:var(--bg3);border-radius:3px;height:10px;overflow:hidden;margin:10px 0 4px;}
+.gauge-bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease,background 0.4s;}
+.gauge-change{font-family:var(--mono);font-size:0.7rem;min-height:18px;transition:color 0.3s;}
+
+.int-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.int-item{background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:11px 12px;cursor:pointer;transition:all 0.15s;}
+.int-item:hover{border-color:var(--border2);background:var(--bg3);}
+.int-item.selected{border-color:var(--gold2);background:var(--gold-dim);}
+.int-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.int-name{font-size:0.82rem;font-weight:500;color:var(--text);}
+.int-tag{font-family:var(--mono);font-size:0.6rem;padding:2px 8px;border-radius:3px;}
+.it-high{background:var(--green-dim);color:var(--green);border:1px solid rgba(26,107,58,0.25);}
+.it-mid{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(196,112,0,0.2);}
+.it-low{background:var(--bg3);color:var(--text3);border:1px solid var(--border);}
+.int-desc{font-size:0.72rem;color:var(--text2);line-height:1.4;}
+
+.result-card{border:1px solid var(--gold2);background:var(--gold-dim);border-radius:5px;padding:12px;margin-bottom:10px;}
+.result-label{font-family:var(--mono);font-size:0.6rem;color:var(--gold2);letter-spacing:1.5px;margin-bottom:4px;}
+.result-text{font-size:0.78rem;color:var(--text);line-height:1.5;}
+
+.btn{width:100%;padding:11px;border-radius:5px;font-size:0.82rem;font-weight:600;cursor:pointer;border:none;font-family:var(--sans);transition:all 0.15s;}
+.btn-gold{background:var(--nav);color:#f0b429;border:1px solid var(--gold2);}
+.btn-gold:hover{background:var(--nav2);}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--border2);}
+
+.success-wrap{text-align:center;padding:28px 16px;}
+.success-ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold2);background:var(--gold-dim);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.5rem;}
+.success-title{font-family:var(--mono);font-size:0.9rem;color:var(--gold2);letter-spacing:1px;margin-bottom:8px;}
+.success-sub{font-size:0.78rem;color:var(--text2);line-height:1.6;max-width:300px;margin:0 auto;}
+
+@media(min-width:600px){
+  .metrics{grid-template-columns:repeat(4,1fr);}
+  .page{padding:20px 24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="brand">
+    <div class="brand-icon">✈</div>
+    <div>
+      <div class="brand-name">FLIGHT RISK</div>
+      <div class="brand-sub">BAM · Detección predictiva</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">↑ 4 en riesgo alto</span>
+    <div class="nav-av">FG</div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <div class="tab active" onclick="goTab('t1',this)">Radar de fuga</div>
+  <div class="tab" onclick="goTab('t2',this)">FlowScore™ detalle</div>
+  <div class="tab" onclick="goTab('t3',this)">Predictor 90 días</div>
+</div>
+
+<!-- TAB 1 -->
+<div class="page active" id="t1">
+  <div class="metrics">
+    <div class="metric" style="border-top-color:var(--red);">
+      <div class="metric-label">Prob. renuncia alta</div>
+      <div class="metric-num m-red">4</div>
+      <div class="metric-tag">↑ 2 vs mes anterior</div>
+    </div>
+    <div class="metric" style="border-top-color:var(--amber);">
+      <div class="metric-label">En zona de alerta</div>
+      <div class="metric-num m-amber">9</div>
+      <div class="metric-tag">Horizonte: 90 días</div>
+    </div>
+    <div class="metric" style="border-top-color:var(--gold3);">
+      <div class="metric-label">Score prom. equipo</div>
+      <div class="metric-num m-gold">61</div>
+      <div class="metric-tag">↑ +8 vs trimestre ant.</div>
+    </div>
+    <div class="metric" style="border-top-color:var(--green);">
+      <div class="metric-label">Intervenidos este mes</div>
+      <div class="metric-num m-green">3</div>
+      <div class="metric-tag">2 con score bajando ✓</div>
+    </div>
+  </div>
+
+  <div class="slabel">FlowScore™ · Probabilidad de renuncia por colaborador</div>
+  <div class="flight-cards">
+    <div class="flight-card risk-crit" onclick="goTab('t2',document.querySelectorAll('.tab')[1])">
+      <div class="fc-top">
+        <div class="fc-av" style="background:var(--red-dim);color:var(--red);border-color:rgba(184,48,32,0.3);">CR</div>
+        <div class="fc-info"><div class="fc-name">Carlos Ruiz</div><div class="fc-role">Analista crédito · 2 años</div></div>
+        <div class="fc-score-wrap"><div class="fc-score" style="color:var(--red);">87%</div><div class="fc-score-sub">prob. renuncia</div></div>
+      </div>
+      <div class="fc-signals">
+        <span class="signal-chip chip-red">Sin plan carrera</span>
+        <span class="signal-chip chip-red">Ausentismo +45%</span>
+        <span class="signal-chip chip-amber">Qualtrics 5.2</span>
+        <span class="signal-chip chip-gold">20 meses sin mov.</span>
+      </div>
+    </div>
+    <div class="flight-card risk-crit">
+      <div class="fc-top">
+        <div class="fc-av" style="background:var(--red-dim);color:var(--red);border-color:rgba(184,48,32,0.3);">LP</div>
+        <div class="fc-info"><div class="fc-name">Laura Pérez</div><div class="fc-role">Of. cumplimiento · 1.5 años</div></div>
+        <div class="fc-score-wrap"><div class="fc-score" style="color:var(--red);">82%</div><div class="fc-score-sub">prob. renuncia</div></div>
+      </div>
+      <div class="fc-signals">
+        <span class="signal-chip chip-red">Desempeño cayó</span>
+        <span class="signal-chip chip-amber">Horas fuera horario</span>
+        <span class="signal-chip chip-gold">Onboarding débil</span>
+      </div>
+    </div>
+    <div class="flight-card risk-high">
+      <div class="fc-top">
+        <div class="fc-av" style="background:var(--orange-dim);color:var(--orange);border-color:rgba(184,80,0,0.3);">MR</div>
+        <div class="fc-info"><div class="fc-name">Mario Rodríguez</div><div class="fc-role">Ejecutivo cuenta · 3 años</div></div>
+        <div class="fc-score-wrap"><div class="fc-score" style="color:var(--orange);">74%</div><div class="fc-score-sub">prob. renuncia</div></div>
+      </div>
+      <div class="fc-signals">
+        <span class="signal-chip chip-amber">Clima 6.1/10</span>
+        <span class="signal-chip chip-gold">Sin reconocimiento</span>
+        <span class="signal-chip chip-gold">Vacaciones acum.</span>
+      </div>
+    </div>
+    <div class="flight-card risk-med">
+      <div class="fc-top">
+        <div class="fc-av" style="background:var(--amber-dim);color:var(--amber);border-color:rgba(196,112,0,0.3);">JM</div>
+        <div class="fc-info"><div class="fc-name">José Morales</div><div class="fc-role">Gerente área · 5 años</div></div>
+        <div class="fc-score-wrap"><div class="fc-score" style="color:var(--amber);">58%</div><div class="fc-score-sub">prob. renuncia</div></div>
+      </div>
+      <div class="fc-signals">
+        <span class="signal-chip chip-gold">Burnout leve</span>
+        <span class="signal-chip chip-green">Buen desempeño</span>
+      </div>
+    </div>
+    <div class="flight-card risk-low">
+      <div class="fc-top">
+        <div class="fc-av" style="background:var(--green-dim);color:var(--green);border-color:rgba(26,107,58,0.25);">VR</div>
+        <div class="fc-info"><div class="fc-name">Valeria Reyes</div><div class="fc-role">Diseñadora UX · 4 años</div></div>
+        <div class="fc-score-wrap"><div class="fc-score" style="color:var(--green);">24%</div><div class="fc-score-sub">prob. renuncia</div></div>
+      </div>
+      <div class="fc-signals">
+        <span class="signal-chip chip-green">Ruta activa</span>
+        <span class="signal-chip chip-green">Clima 8.4/10</span>
+        <span class="signal-chip chip-green">Ascenso reciente</span>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-gold" style="margin-top:4px;" onclick="goTab('t3',document.querySelectorAll('.tab')[2])">Abrir predictor 90 días →</button>
+</div>
+
+<!-- TAB 2 -->
+<div class="page" id="t2">
+  <div class="fs-hero">
+    <div class="fsh-top">
+      <div class="fsh-av">CR</div>
+      <div><div class="fsh-name">Carlos Ruiz</div><div class="fsh-role">Analista crédito · Banca Digital · 2 años en BAM</div></div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:6px;">
+      <div class="fsh-score">87</div>
+      <div class="fsh-max">/100</div>
+      <div style="margin-left:4px;">
+        <div class="fsh-label">FLOWSCORE™ · PROB. RENUNCIA 90 DÍAS</div>
+        <div class="fsh-trend">↑ +19 pts en 6 semanas — escalada crítica</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slabel">Dimensiones del modelo · FlowScore™</div>
+  <div class="card">
+    <div class="dim-list">
+      <div class="dim-row"><span class="dim-name">Estancamiento</span><div class="dim-track"><div class="dim-fill" style="width:95%;background:var(--red);"></div></div><span class="dim-val" style="color:var(--red);">95</span></div>
+      <div class="dim-row"><span class="dim-name">Ausentismo</span><div class="dim-track"><div class="dim-fill" style="width:88%;background:var(--red);"></div></div><span class="dim-val" style="color:var(--red);">88</span></div>
+      <div class="dim-row"><span class="dim-name">Reconocimiento</span><div class="dim-track"><div class="dim-fill" style="width:82%;background:var(--red);"></div></div><span class="dim-val" style="color:var(--red);">82</span></div>
+      <div class="dim-row"><span class="dim-name">Clima laboral</span><div class="dim-track"><div class="dim-fill" style="width:75%;background:var(--orange);"></div></div><span class="dim-val" style="color:var(--orange);">75</span></div>
+      <div class="dim-row"><span class="dim-name">Engagement</span><div class="dim-track"><div class="dim-fill" style="width:72%;background:var(--orange);"></div></div><span class="dim-val" style="color:var(--orange);">72</span></div>
+      <div class="dim-row"><span class="dim-name">Onboarding</span><div class="dim-track"><div class="dim-fill" style="width:68%;background:var(--amber);"></div></div><span class="dim-val" style="color:var(--amber);">68</span></div>
+      <div class="dim-row"><span class="dim-name">Desempeño</span><div class="dim-track"><div class="dim-fill" style="width:38%;background:var(--green);"></div></div><span class="dim-val" style="color:var(--green);">38</span></div>
+    </div>
+  </div>
+
+  <div class="slabel">Tendencia FlowScore™ · 10 semanas</div>
+  <div class="card">
+    <svg width="100%" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b07800" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#b07800" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <line x1="20" y1="16" x2="305" y2="16" stroke="#e2d090" stroke-width="0.5"/>
+      <line x1="20" y1="40" x2="305" y2="40" stroke="#e2d090" stroke-width="0.5"/>
+      <line x1="20" y1="64" x2="305" y2="64" stroke="#e2d090" stroke-width="0.5"/>
+      <text x="2" y="19" font-size="8" fill="#a08840" font-family="Space Mono,monospace">100</text>
+      <text x="5" y="43" font-size="8" fill="#a08840" font-family="Space Mono,monospace">50</text>
+      <text x="8" y="67" font-size="8" fill="#a08840" font-family="Space Mono,monospace">0</text>
+      <path d="M28,66 L56,64 L84,60 L112,56 L140,52 L168,46 L196,40 L224,32 L252,24 L280,14 L280,72 L28,72 Z" fill="url(#gg)"/>
+      <polyline points="28,66 56,64 84,60 112,56 140,52 168,46 196,40 224,32 252,24 280,14" fill="none" stroke="#b07800" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="28" cy="66" r="2.5" fill="#b07800"/>
+      <circle cx="280" cy="14" r="4" fill="#b07800" stroke="#fdf6e3" stroke-width="1.5"/>
+      <text x="22" y="76" font-size="7" fill="#a08840" font-family="Space Mono,monospace">S4</text>
+      <text x="274" y="76" font-size="7" fill="#a08840" font-family="Space Mono,monospace">S13</text>
+    </svg>
+    <div style="font-family:var(--mono);font-size:0.6rem;color:var(--text3);margin-top:6px;">Score: 34 → 87 en 10 semanas. Aceleración no lineal desde semana 8.</div>
+  </div>
+
+  <div class="slabel">Causa raíz · TalentRadar™</div>
+  <div class="card" style="border-color:var(--border2);border-left:3px solid var(--amber);">
+    <div style="font-family:var(--mono);font-size:0.67rem;color:var(--text2);line-height:1.8;">
+      20 meses sin movimiento interno + onboarding débil en ingreso.<br>
+      Sin plan de desarrollo activo en SuccessFactors.<br>
+      Reconocimiento bajo en ciclo de evaluación más reciente.
+    </div>
+  </div>
+  <button class="btn btn-gold" onclick="goTab('t3',document.querySelectorAll('.tab')[2])">Ver predicción 90 días →</button>
+</div>
+
+<!-- TAB 3 -->
+<div class="page" id="t3">
+  <div class="gauge-wrap">
+    <div style="font-family:var(--mono);font-size:0.6rem;color:var(--text3);letter-spacing:2px;margin-bottom:4px;">PREDICTOR 90 DÍAS · CARLOS RUIZ</div>
+    <div class="gauge-num" id="gaugeNum" style="color:var(--red);">87%</div>
+    <div class="gauge-label">PROBABILIDAD DE RENUNCIA VOLUNTARIA</div>
+    <div class="gauge-bar-track"><div class="gauge-bar-fill" id="gaugeBar" style="width:87%;background:var(--red);"></div></div>
+    <div class="gauge-change" id="gaugeChange" style="color:var(--text3);">_ selecciona una intervención</div>
+  </div>
+
+  <div class="slabel">Selecciona intervención para simular impacto</div>
+  <div class="int-list">
+    <div class="int-item" onclick="predict(this,32,'Impacto crítico — rompe el estancamiento de 20 meses. Probabilidad caería a 55%.')">
+      <div class="int-top"><span class="int-name">Proponer ascenso o movimiento interno</span><span class="int-tag it-high">↓ ~32pp</span></div>
+      <div class="int-desc">Aborda directamente la causa raíz. Mayor impacto posible sobre el score.</div>
+    </div>
+    <div class="int-item" onclick="predict(this,22,'Impacto alto — activa motivación de largo plazo. Probabilidad caería a 65%.')">
+      <div class="int-top"><span class="int-name">Activar plan de carrera en SuccessFactors</span><span class="int-tag it-high">↓ ~22pp</span></div>
+      <div class="int-desc">Claridad de ruta reduce incertidumbre. Hitos medibles y visibles.</div>
+    </div>
+    <div class="int-item" onclick="predict(this,16,'Impacto medio — mejora clima y engagement. Probabilidad caería a 71%.')">
+      <div class="int-top"><span class="int-name">Reconocimiento + ajuste salarial</span><span class="int-tag it-mid">↓ ~16pp</span></div>
+      <div class="int-desc">Aborda dimensión de reconocimiento (score 82). Complemento al plan de carrera.</div>
+    </div>
+    <div class="int-item" onclick="predict(this,10,'Impacto medio — reduce burnout inmediato. Probabilidad caería a 77%.')">
+      <div class="int-top"><span class="int-name">Autorizar vacaciones + reducir carga</span><span class="int-tag it-mid">↓ ~10pp</span></div>
+      <div class="int-desc">Ausentismo alto señala agotamiento. Vacaciones inmediatas reducen riesgo a corto plazo.</div>
+    </div>
+    <div class="int-item" onclick="predict(this,5,'Impacto bajo — abre el canal de escucha. Probabilidad caería a 82%.')">
+      <div class="int-top"><span class="int-name">Enviar formulario de escucha TyC</span><span class="int-tag it-low">↓ ~5pp</span></div>
+      <div class="int-desc">Canal confidencial para entender qué necesita el colaborador.</div>
+    </div>
+  </div>
+
+  <div id="predResult" style="display:none;">
+    <div class="result-card">
+      <div class="result-label">// PREDICCIÓN AJUSTADA</div>
+      <div class="result-text" id="predResultText"></div>
+    </div>
+    <button class="btn btn-gold" onclick="confirmPred()">Ejecutar intervención →</button>
+  </div>
+
+  <div id="predSuccess" style="display:none;">
+    <div class="card"><div class="success-wrap">
+      <div class="success-ring">✈</div>
+      <div class="success-title">INTERVENCIÓN REGISTRADA</div>
+      <div class="success-sub">El plan fue activado y notificado. FLIGHT RISK monitoreará el FlowScore™ de Carlos Ruiz semanalmente durante las próximas 6 semanas.</div>
+      <button class="btn btn-outline" style="margin-top:16px;width:auto;padding:9px 20px;" onclick="resetPred()">Simular otra acción</button>
+    </div></div>
+  </div>
+</div>
+
+<script>
+function goTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+let sel=null;
+function predict(el,pts,msg){
+  if(sel)sel.classList.remove('selected');
+  el.classList.add('selected');sel=el;
+  const nv=Math.max(0,87-pts);
+  const gn=document.getElementById('gaugeNum');
+  const gb=document.getElementById('gaugeBar');
+  const gc=document.getElementById('gaugeChange');
+  gn.textContent=nv+'%';
+  gb.style.width=nv+'%';
+  if(nv<40){gn.style.color='#1a6b3a';gb.style.background='#1a6b3a';}
+  else if(nv<65){gn.style.color='#c47000';gb.style.background='#c47000';}
+  else{gn.style.color='#b83020';gb.style.background='#b83020';}
+  gc.style.color='#b07800';
+  gc.textContent='↓ −'+pts+'pp — probabilidad proyectada: '+nv+'%';
+  document.getElementById('predResultText').textContent=msg;
+  document.getElementById('predResult').style.display='block';
+  document.getElementById('predSuccess').style.display='none';
+}
+function confirmPred(){
+  document.getElementById('predResult').style.display='none';
+  document.getElementById('predSuccess').style.display='block';
+}
+function resetPred(){
+  if(sel)sel.classList.remove('selected');sel=null;
+  const gn=document.getElementById('gaugeNum');
+  const gb=document.getElementById('gaugeBar');
+  const gc=document.getElementById('gaugeChange');
+  gn.textContent='87%';gn.style.color='#b83020';
+  gb.style.width='87%';gb.style.background='#b83020';
+  gc.textContent='_ selecciona una intervención';gc.style.color='var(--text3)';
+  document.getElementById('predResult').style.display='none';
+  document.getElementById('predSuccess').style.display='none';
+}
+</script>
+</body>
+</html>
